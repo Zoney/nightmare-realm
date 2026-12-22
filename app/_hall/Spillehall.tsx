@@ -58,7 +58,8 @@ function Skjermopptak() {
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  return <video ref={ref} src="/hall/puppy2.mp4" poster="/hall/puppy2.webp" muted loop playsInline preload="metadata" tabIndex={-1} aria-hidden="true" />;
+  // The file needs its (silent) audio track: without one, Safari hangs when the video arrives gradually.
+  return <video ref={ref} src="/hall/puppy2-v2.mp4" poster="/hall/puppy2.webp" muted loop playsInline preload="metadata" tabIndex={-1} aria-hidden="true" />;
 }
 
 export function Spillehall() {

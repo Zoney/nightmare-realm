@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Puppy Jump 2</title>
+<meta name="claude:search" content="Puppy Jump 2 er et hoppespill på norsk for små og store. En valp hopper fra mormors stue til månen, blir lengre for hver pølse, hopper på promp og flykter fra støvsugeren. Det spilles med finger, mus eller piltaster og ligner på Doodle Jump, tegnet som en tegneserie. Spillet er skrevet i programmeringsspråket Blood.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#c62f63">
+<link rel="preload" href="/puppy2/spill.6a294fb359.wasm" as="fetch" crossorigin>
+<link rel="preload" href="/puppy2/titan.1681881b7b.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/puppy2/baloo.cc6c2c6375.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/puppy2/ikon.png">
+<link rel="apple-touch-icon" href="/puppy2/ikon.png">
+<link rel="canonical" href="https://nightmare-realm.zoney.no/puppy2">
+<meta name="description" content="Mormor skrur på støvsugeren, og valpen flytter til månen. Hver pølse gjør den lengre, og den hopper på promp. Gratis hoppespill for små og store, rett i nettleseren.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Puppy Jump 2: Den lengste valpen i verden">
+<meta property="og:description" content="Mormor skrur på støvsugeren, og valpen flytter til månen.">
+<meta property="og:url" content="https://nightmare-realm.zoney.no/puppy2">
+<meta property="og:image" content="https://nightmare-realm.zoney.no/puppy2/deling.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Titan;src:url(/puppy2/titan.1681881b7b.woff2) format("woff2");font-display:block}@font-face{font-family:Baloo;src:url(/puppy2/baloo.cc6c2c6375.woff2) format("woff2");font-display:block}
+:root { --blekk: #2b1212; --tapet: #c62f63; --stripe: #d64377; --krem: #fff3d6; --gul: #ffd23e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: repeating-linear-gradient(90deg, var(--tapet) 0 48px, var(--stripe) 48px 96px);
+  color: var(--krem); font: 700 18px/1.35 Baloo, system-ui, sans-serif;
+  display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#scene { display: block; background: var(--tapet); touch-action: none; cursor: pointer; outline: none; }
+body.bred #scene { border-radius: 26px; box-shadow: 0 0 0 6px var(--blekk), 0 0 0 14px var(--gul), 0 0 0 20px var(--blekk), 0 26px 60px rgb(43 18 18 / .45); }
+#scene:focus-visible { box-shadow: 0 0 0 6px var(--blekk), 0 0 0 14px #fff, 0 0 0 20px var(--blekk); }
+#taster { display: none; position: fixed; left: 32px; bottom: 28px; margin: 0; text-shadow: 0 2px 0 var(--blekk); }
+#taster div { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+#taster dt { background: var(--krem); color: var(--blekk); border: 3px solid var(--blekk); border-radius: 9px; padding: 1px 11px; text-shadow: none; }
+#taster dd { margin: 0; }
+@media (min-width: 1080px) and (hover: hover) { #taster { display: block; } }
+#hjem { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); background: var(--krem); color: var(--blekk); border: 4px solid var(--blekk); border-radius: 99px; padding: 5px 16px 4px; text-decoration: none; box-shadow: 0 4px 0 var(--blekk); touch-action: manipulation; }
+#hjem:focus-visible { outline: 4px solid #fff; }
+#hjem[hidden] { display: none; }
+body.bred #hjem { top: 24px; bottom: auto; left: 32px; }
+#feil { position: fixed; inset: auto 16px 16px; background: var(--krem); color: var(--blekk); border: 4px solid var(--blekk); border-radius: 16px; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" role="application" aria-label="Puppy Jump 2. Hold fingeren der valpen skal, eller bruk piltastene. Trykk eller mellomrom for å prompe. Escape for pause."></canvas>
+<dl id="taster">
+  <div><dt>← →</dt><dd>styr, eller bruk musa</dd></div>
+  <div><dt>Mellomrom</dt><dd>promp</dd></div>
+  <div><dt>Esc</dt><dd>pause</dd></div>
+</dl>
+<a id="hjem" href="/">← Spillehallen</a>
+<p id="feil" hidden></p>
+<script src="/puppy2/spill.f05fa7b73a.js"></script>
+</body>
+</html>

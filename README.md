@@ -1,6 +1,6 @@
 # Nightmare Realm
 
-Next.js + Phaser.
+Next.js, Phaser (`/puppy`) and Blood/WebAssembly (`/puppy2`, prebuilt in `public/puppy2`).
 
 ```sh
 npm ci

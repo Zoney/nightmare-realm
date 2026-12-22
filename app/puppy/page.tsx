@@ -1,16 +1,24 @@
-'use client'
-import dynamic from 'next/dynamic'
-const GameComponent = dynamic(
-  () => import('./_game/GameComponent'),
-  { ssr: false }
-);
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Spill } from "./Spill";
+import "./puppy.css";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Puppy Jump",
+  description: "Én valp. Én knapp. Den hopper. Det holder lenge.",
+  openGraph: { title: "Puppy Jump", description: "Én valp. Én knapp. Den hopper. Det holder lenge.", url: "/puppy" },
+};
+
+export default function Page() {
   return (
-    <main>
-      <div className="absolute top-0 w-full h-full">
-        <GameComponent/>
-      </div>
+    <main className="puppyside">
+      <h1>Jump, Puppy!</h1>
+      <Spill />
+      <p>Trykk hvor som helst, eller på mellomrom.</p>
+      <nav>
+        <Link href="/">← Spillehallen</Link>
+        <a href="/puppy2">Puppy Jump 2 →</a>
+      </nav>
     </main>
   );
 }

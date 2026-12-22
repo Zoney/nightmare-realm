@@ -1,140 +1,105 @@
 import * as Phaser from "phaser";
 
-const screenHeight = window.innerHeight * 0.8;
-const screenWidth = Math.min(screenHeight * 0.6, window.innerWidth);
+// Skarpe piksler også på telefoner: spillet tegnes i skjermens egen oppløsning og vises i vanlig størrelse.
+let k = 1;
+let screenWidth = 0;
+let screenHeight = 0;
 
 class GameScene extends Phaser.Scene {
-  puppy!: Phaser.GameObjects.Sprite; // Declare the 'puppy' property
-  sfxButton!: Phaser.GameObjects.Sprite; // Declare the 'sfxButton' property
-  musicButton!: Phaser.GameObjects.Sprite; // Declare the 'musicButton' property
-  musicOn = true; // Declare the 'musicOn' property
-  sfxOn = true; // Declare the 'sfxOn' property
+  puppy!: Phaser.GameObjects.Sprite;
+  musicOn = true;
+  sfxOn = true;
   resettingPuppy = false;
 
-  preload(this: GameScene) {
-    this.load.image("puppy", "puppy2.png");
-    this.load.image("onButton", "on.png"); // Load the SFX button image
-    this.load.image("offButton", "off.png"); // Load the Music button image
-    this.load.audio("jump", "jump.m4a"); // Load the jump sound
-    this.load.audio("music", "music.m4a"); // Load the background music
-    this.load.image('background', 'background.webp');
-
+  preload() {
+    this.load.image("puppy", "/puppy2.webp");
+    this.load.image("onButton", "/on.webp");
+    this.load.image("offButton", "/off.webp");
+    this.load.audio("jump", "/jump.m4a");
+    this.load.audio("music", "/music.m4a");
+    this.load.image("background", "/background.webp");
   }
 
-  update(this: GameScene) {
-    // Check if the puppy has reached the top of the screen
+  update() {
+    // Helt oppe: ned igjen med en piruett.
     if (this.puppy.y <= 0 || this.resettingPuppy) {
       this.resettingPuppy = true;
-      // Set the puppy's y position to the screen height
       this.puppy.y = screenHeight;
-      // Spin the puppy
-      this.tweens.add({
-        targets: this.puppy,
-        angle: 360, // Spin the puppy 360 degrees
-        duration: 1000, // Duration of the spin
-        ease: "Power2", // Easing function
-      });
+      this.tweens.add({ targets: this.puppy, angle: 360, duration: 1000, ease: "Power2" });
     }
     if (this.puppy.y >= screenHeight && this.resettingPuppy) {
       this.resettingPuppy = false;
     }
   }
 
-  create(this: GameScene) {
-    const backgroundImage = this.add.image(0, 0, 'background').setOrigin(0, 0);
-    backgroundImage.alpha = 0.2; // Set the alpha value to 0.8 for a faded effect
+  create() {
+    const bakgrunn = this.add.image(screenWidth / 2, screenHeight, "background").setOrigin(0.5, 1);
+    bakgrunn.setScale(Math.max(screenWidth / bakgrunn.width, screenHeight / bakgrunn.height));
 
-    if (this.musicOn) {
-      this.sound.play("music", { loop: true });
-    }
-    this.puppy = this.add.sprite(screenWidth / 2, screenHeight, "puppy");
-    this.puppy.setOrigin(0.5, 1); // Set the origin of the sprite to the bottom center
-    this.puppy.setScale(0.1); // Set the scale of the puppy sprite to 1/10
+    if (this.musicOn) this.sound.play("music", { loop: true });
 
-    // Add SFX button
-    this.sfxButton = this.add.sprite(50, 50, "onButton");
-    //add text above
-    this.add.text(20, 10, "Effekter", { fontSize: "24px", color: "white" });
-    this.sfxButton.setScale(0.2); // Set the scale of the sfxButton sprite to 1/2
-    this.sfxButton.setInteractive();
-    this.sfxButton.on("pointerdown", () => {
-      this.sfxOn = !this.sfxOn;
-      this.sfxButton.setTexture(this.sfxOn ? "onButton" : "offButton");
+    this.puppy = this.add.sprite(screenWidth / 2, screenHeight, "puppy").setOrigin(0.5, 1);
+    this.puppy.setScale((92 * k) / this.puppy.width);
+
+    this.bryter(16, "Effekter", (paa) => {
+      this.sfxOn = paa;
+    });
+    this.bryter(124, "Sang", (paa) => {
+      this.musicOn = paa;
+      if (paa) this.sound.play("music", { loop: true });
+      else this.sound.stopByKey("music");
     });
 
-    // Add Music button
-    this.musicButton = this.add.sprite(200, 50, "onButton");
-    this.add.text(170, 10, "Sang", { fontSize: "24px", color: "white" });
-    this.musicButton.setScale(0.2); // Set the scale of the sfxButton sprite to 1/2
-    this.musicButton.setInteractive();
-    this.musicButton.on("pointerdown", () => {
-      this.musicOn = !this.musicOn;
-      this.musicButton.setTexture(this.musicOn ? "onButton" : "offButton");
-      if (this.musicOn) {
-        this.sound.play("music", { loop: true });
-      } else {
-        this.sound.stopByKey("music");
-      }
-    });
+    this.tweens.add({ targets: this.puppy, rotation: 0.1, ease: "Sine.easeInOut", duration: 500, yoyo: true, repeat: -1 });
 
-    // Tail wiggle
-    this.tweens.add({
-      targets: this.puppy,
-      rotation: 0.1,
-      ease: "Sine.easeInOut",
-      duration: 500,
-      yoyo: true,
-      repeat: -1,
+    this.input.keyboard?.on("keydown-SPACE", (e: KeyboardEvent) => {
+      e.preventDefault();
+      this.jump();
     });
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => this.jump());
+  }
 
-    // Jump on spacebar press
-    if (this.input.keyboard) {
-      this.input.keyboard.on("keydown-SPACE", () => {
-        jump.call(this);
-      });
-    }
-    // Jump on any pointer down event (mouse, touch, etc.)
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      // if (this.musicButton && !this.musicButton.input?.hitArea) {
-      jump.call(this);
-      // }
+  bryter(x: number, tekst: string, ved: (paa: boolean) => void) {
+    let paa = true;
+    this.add
+      .text(x * k, 12 * k, tekst, { fontFamily: '"Titan One", sans-serif', fontSize: `${19 * k}px`, color: "#ffffff", stroke: "#2b1212", strokeThickness: 5 * k });
+    const knapp = this.add.sprite(x * k, 40 * k, "onButton").setOrigin(0, 0).setInteractive({ useHandCursor: true });
+    knapp.setScale((84 * k) / knapp.width);
+    knapp.on("pointerdown", (_p: unknown, _x: number, _y: number, hendelse: Phaser.Types.Input.EventData) => {
+      hendelse.stopPropagation();
+      paa = !paa;
+      knapp.setTexture(paa ? "onButton" : "offButton");
+      ved(paa);
     });
+  }
 
-    // Add the jump method
-    function jump(this: GameScene) {
-      if (this.resettingPuppy) {
-        return;
-      }
-      this.tweens.add({
-        targets: this.puppy,
-        y: this.puppy.y - 100,
-        duration: 200,
-        ease: "Power1",
-        yoyo: true,
-      });
-      // Play the jump sound if sfx is on
-      if (this.sfxOn) {
-        this.sound.play("jump");
-      }
-    }
+  jump() {
+    if (this.resettingPuppy) return;
+    this.tweens.add({ targets: this.puppy, y: this.puppy.y - 100 * k, duration: 200, ease: "Power1", yoyo: true });
+    if (this.sfxOn) this.sound.play("jump");
   }
 }
-let game: Phaser.Game;
 
-export const startGame = () => {
-  game = new Phaser.Game(config);
+let game: Phaser.Game | undefined;
+
+export const startGame = async (parent: HTMLElement) => {
+  k = Math.min(window.devicePixelRatio || 1, 2);
+  screenWidth = Math.round(parent.clientWidth * k);
+  screenHeight = Math.round(parent.clientHeight * k);
+  await document.fonts.load('19px "Titan One"').catch(() => []);
+  if (!parent.isConnected) return;
+  game = new Phaser.Game({
+    type: Phaser.AUTO,
+    width: screenWidth,
+    height: screenHeight,
+    backgroundColor: "#8fd0ee",
+    parent,
+    scale: { mode: Phaser.Scale.NONE, zoom: 1 / k },
+    scene: GameScene,
+  });
 };
 
 export const destroyGame = () => {
-  if (game) {
-    game.destroy(true);
-  }
-};
-
-const config: Phaser.Types.Core.GameConfig = {
-  type: Phaser.AUTO,
-  width: screenWidth,
-  height: screenHeight,
-  parent: "phaser-game", // This ensures the canvas is appended to the specific element
-  scene: GameScene,
+  game?.destroy(true);
+  game = undefined;
 };

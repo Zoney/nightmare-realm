@@ -6,22 +6,22 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Personvern · Nightmare Realm" };
 
-const SIST_ENDRET = "5. november 2026";
+const SIST_ENDRET = "23. desember 2026";
 const EPOST = "mailto:oyvind@zoney.no?subject=Personvern%20i%20Nightmare%20Realm";
 
-const h2 = "mt-8 mb-2 text-xl font-semibold";
+const h2 = "mt-9 mb-2 text-2xl font-extrabold text-white";
 const ul = "list-disc space-y-2 pl-6";
-const lenke = "underline underline-offset-2 hover:text-[#bd1e59]";
+const lenke = "underline underline-offset-2 text-[#ffd23e] hover:text-white";
 
 export default function Personvern() {
   return (
-    <main lang="nb" className="mx-auto max-w-2xl px-4 py-10 leading-relaxed text-slate-900">
+    <main lang="nb" className="mx-auto max-w-2xl px-5 py-10 text-lg leading-relaxed text-[#efe6ff]">
       <a className={lenke} href="/">
         ← Nightmare Realm
       </a>
-      <h1 className="mt-6 text-3xl font-bold">Personvern</h1>
+      <h1 className="font-skummel mt-6 text-6xl text-[#ff2f45]">Personvern</h1>
       <p className="mt-4">
-        Spillet har ingen innlogging, og vi lagrer ingenting om deg utover loggen på serveren,
+        Spillene har ingen innlogging, og vi lagrer ingenting om deg utover loggen på serveren,
         som slettes etter 30 dager. Alt kjører på vår egen server i Finland, uten reklame,
         sporing eller andre skytjenester.
       </p>
@@ -40,7 +40,11 @@ export default function Personvern() {
       <ul className={ul}>
         <li>
           Ingen informasjonskapsler, ingen innlogging, ingen analyseverktøy og ingen sporing.
-          Spillet lagrer heller ingenting i nettleseren din.
+        </li>
+        <li>
+          Puppy Jump 2 husker rekorden din. Det er ett tall som ligger i nettleseren på din egen
+          enhet, og det sendes aldri til oss. Du sletter det ved å slette nettstedsdata for
+          nightmare-realm.zoney.no i nettleseren.
         </li>
         <li>
           Når du besøker sida, logger serveren det som kommer inn: tidspunkt, IP-adressen din,
@@ -58,7 +62,7 @@ export default function Personvern() {
 
       <h2 className={h2}>Hvor dataene ligger, og hvem som hjelper oss</h2>
       <p>
-        Spillet kjører på én server vi leier av <strong>Hetzner Online GmbH</strong> (Tyskland),
+        Spillene kjører på én server vi leier av <strong>Hetzner Online GmbH</strong> (Tyskland),
         i datasenteret deres i Tuusula ved Helsingfors i Finland. Ingenting lagres eller behandles
         utenfor EU/EØS.
       </p>
@@ -83,7 +87,7 @@ export default function Personvern() {
       <ul className={ul}>
         <li>All trafikk går kryptert (HTTPS).</li>
         <li>Hele disken på serveren er kryptert.</li>
-        <li>Spillet kjører avskjermet, uten tilgang til nettet og uten tilgang til andre apper.</li>
+        <li>Spillene kjører avskjermet, uten tilgang til nettet og uten tilgang til andre apper.</li>
         <li>Serveren får sikkerhetsoppdateringer automatisk hver natt.</li>
       </ul>
 
@@ -91,6 +95,9 @@ export default function Personvern() {
       <ul className={ul}>
         <li>
           <strong>Logger på serveren:</strong> 30 dager.
+        </li>
+        <li>
+          <strong>Rekorden i Puppy Jump 2:</strong> til du sletter den i nettleseren.
         </li>
       </ul>
 
@@ -111,7 +118,7 @@ export default function Personvern() {
         .
       </p>
 
-      <p className="mt-8 text-sm text-slate-500">Sist endret {SIST_ENDRET}.</p>
+      <p className="mt-8 text-sm text-[#b9a8dc]">Sist endret {SIST_ENDRET}.</p>
     </main>
   );
 }

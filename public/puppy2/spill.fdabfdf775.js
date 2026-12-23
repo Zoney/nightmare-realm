@@ -1,4 +1,4 @@
-const DATA={"wasm":"/puppy2/spill.6a294fb359.wasm","hopp":"/puppy2/hopp.bb36b0a07d.mp3","sang":"/puppy2/sang.0813ed97cd.mp3","tale":"/puppy2/tale.4dd3494cd9.mp3","bestefar":"/puppy2/bestefar.66b8495d5c.png","talekart":[[0,2.816],[2.966,3.728],[6.844,2.756],[9.75,2.702],[12.602,3.544],[16.297,3.2],[19.647,1.883],[21.68,1.253],[23.083,1.578],[24.811,1.585],[26.546,1.712],[28.408,2.446],[31.004,2.16],[33.314,1.015],[34.479,1.157],[35.786,1.079],[37.014,0.685],[37.85,1.876],[39.875,1.86],[41.885,4.309],[46.343,1.097],[47.591,1.747],[49.487,1.096],[50.734,0.996],[51.879,0.662],[52.691,1.201],[54.042,2.653],[56.845,2.056]]};
+const DATA={"wasm":"/puppy2/spill.d95c3f0e14.wasm","hopp":"/puppy2/hopp.bb36b0a07d.mp3","sang":"/puppy2/sang.0813ed97cd.mp3","tale":"/puppy2/tale.4dd3494cd9.mp3","bestefar":"/puppy2/bestefar.66b8495d5c.png","talekart":[[0,2.816],[2.966,3.728],[6.844,2.756],[9.75,2.702],[12.602,3.544],[16.297,3.2],[19.647,1.883],[21.68,1.253],[23.083,1.578],[24.811,1.585],[26.546,1.712],[28.408,2.446],[31.004,2.16],[33.314,1.015],[34.479,1.157],[35.786,1.079],[37.014,0.685],[37.85,1.876],[39.875,1.86],[41.885,4.309],[46.343,1.097],[47.591,1.747],[49.487,1.096],[50.734,0.996],[51.879,0.662],[52.691,1.201],[54.042,2.653],[56.845,2.056]]};
 // Skallet rundt spillet. All spilleregler, tegning og lydsyntese ligger i Blood (spill/*.blood).
 // Her gjøres bare det wasm ikke får til selv: lerret, høyttaler, fingre og lagring.
 (async () => {
@@ -172,7 +172,7 @@ const DATA={"wasm":"/puppy2/spill.6a294fb359.wasm","hopp":"/puppy2/hopp.bb36b0a0
     const gain = (v, til) => { const g = ctx.createGain(); g.gain.value = v; g.connect(til); return g; };
     const hoved = gain(1, ctx.destination);
     ut.threshold.value = -14; ut.ratio.value = 6; ut.connect(hoved);
-    L = { ctx, ut: hoved, hoved, effekt: gain(0.85, ut), musikk: gain(0, ut), stemme: gain(1.15, ut), buf: [], sang: [null, null], spor: -1, kilde: null, drone: null, kart: DATA.talekart, snakker: 0, neste: 0 };
+    L = { ctx, ut: hoved, hoved, effekt: gain(0.85, ut), musikk: gain(0, ut), stemme: gain(1.15, ut), buf: [], sang: [null, null], spor: -1, kilde: null, drone: null, tale: [], replikk: null, venter: null, sagt: {}, stille: -99, sted: -2 };
     ctx.resume().catch(() => {});
     for (let i = 1; i <= 18; i++) L.buf[i] = lagLyd(ctx, i);
     const g = gain(0, ut), s = ctx.createBufferSource();
@@ -180,23 +180,56 @@ const DATA={"wasm":"/puppy2/spill.6a294fb359.wasm","hopp":"/puppy2/hopp.bb36b0a0
     L.drone = { g, s };
     const last = async (d) => ctx.decodeAudioData(await hent(d));
     last(DATA.hopp).then((b) => { L.buf[0] = b; }).catch(console.warn);
-    last(DATA.tale).then((b) => { L.tale = b; }).catch(console.warn);
+    last(DATA.tale).then((b) => { L.tale = DATA.talekart.map((k) => klipp(ctx, b, ...k)); }).catch(console.warn);
     last(DATA.sang).then((b) => { L.sang[0] = b; }).catch(console.warn);
     setTimeout(() => { L.sang[1] = lagLyd(ctx, 100); }, 350);
   }
-  function si(nr) {
-    if (!nr || !L?.tale) return;
+  // --- Fortelleren ---
+  // Én stemme, én replikk om gangen, og aldri den samme to ganger på rad:
+  //  - Historien (start, steder, månen, tap) blir alltid sagt, men venter til den forrige er ferdig.
+  //  - Alt annet sies bare når det har vært stille en stund. Ellers droppes det, det legges aldri i kø.
+  //  - Ingen replikk gjentas før det har gått en stund, heller ikke i en ny runde.
+  //  - Musikk og effekter går ned mens noen snakker.
+  const HISTORIE = new Set([2, 3, 4, 5, 6, 7, 8, 20, 25, 26, 27]), LUFT = 7, HISTORIELUFT = 1.5, VENTETID = 5, GJENTAS = 150;
+  /** Hver replikk får sitt eget klipp, så ingenting annet i lydfila kan bli med. */
+  function klipp(ctx, b, fra, lengde) {
+    const n = Math.min(Math.ceil((lengde + 0.06) * b.sampleRate), b.length - Math.floor(fra * b.sampleRate)), ut = ctx.createBuffer(1, n, b.sampleRate);
+    ut.copyToChannel(b.getChannelData(0).slice(Math.floor(fra * b.sampleRate), Math.floor(fra * b.sampleRate) + n), 0);
+    return ut;
+  }
+  function ti() {
+    L.venter = null;
+    if (!L.replikk) return;
     const naa = L.ctx.currentTime;
-    if (L.snakker > naa) { L.neste = nr; return; }
-    const [fra, lengde] = L.kart[nr - 1];
-    const s = L.ctx.createBufferSource();
-    s.buffer = L.tale; s.connect(L.stemme); s.start(naa, fra, lengde + 0.06);
-    L.snakker = naa + lengde + 0.15;
+    L.replikk.g.gain.setTargetAtTime(0, naa, 0.03);
+    L.replikk.s.stop(naa + 0.15);
+    L.replikk = null; L.stille = naa + 0.15;
+  }
+  function snakk(nr, naa) {
+    const s = L.ctx.createBufferSource(), g = L.ctx.createGain();
+    s.buffer = L.tale[nr - 1]; s.replikk = nr;
+    s.connect(g).connect(L.stemme); s.start(naa);
+    L.replikk = { s, g }; L.stille = naa + s.buffer.duration; L.sagt[nr] = naa; L.venter = null;
+  }
+  function si(nr, naa) {
+    if (L.replikk && naa >= L.stille) L.replikk = null;
+    if (nr && L.tale[nr - 1] && !(naa - L.sagt[nr] < GJENTAS)) {
+      if (HISTORIE.has(nr)) L.venter = { nr, til: naa + VENTETID };
+      else if (!L.replikk && !L.venter && naa - L.stille >= LUFT) snakk(nr, naa);
+    }
+    if (L.venter && naa > L.venter.til) L.venter = null;
+    if (L.venter && !L.replikk && naa - L.stille >= HISTORIELUFT) snakk(L.venter.nr, naa);
   }
   function lyd() {
     if (!L || L.ctx.state !== "running") return;
     const naa = L.ctx.currentTime, d = D >> 2, spor = u32[d + 3], fart = f32[d + 4];
     L.hoved.gain.setTargetAtTime(u32[(G >> 2) + 8] ? 0 : 1, naa, 0.03);
+    // En ny runde, menyen eller pause: fortelleren tier.
+    const scene = u32[(G >> 2) + 1], sted = u32[(G >> 2) + 7] ? -1 : scene === 1 ? 1 : scene === 0 ? 0 : 2;
+    if (sted !== L.sted) { if (sted !== 2) ti(); L.sted = sted; }
+    si(u32[d + 6], naa);
+    const demp = L.replikk ? 1 : 0;
+    L.effekt.gain.setTargetAtTime(demp ? 0.4 : 0.85, naa, 0.07);
     let drone = 0, dronefart = 1;
     for (let k = 0; k < u32[d + 2]; k++) {
       const p = d + UT.lyd + k * 3, hva = f32[p], rate = f32[p + 1], v = f32[p + 2];
@@ -206,7 +239,7 @@ const DATA={"wasm":"/puppy2/spill.6a294fb359.wasm","hopp":"/puppy2/hopp.bb36b0a0
       s.buffer = L.buf[hva]; s.playbackRate.value = rate; g.gain.value = v;
       s.connect(g).connect(L.effekt); s.start();
     }
-    L.drone.g.gain.setTargetAtTime(drone, naa, 0.06);
+    L.drone.g.gain.setTargetAtTime(drone * (demp ? 0.4 : 1), naa, 0.06);
     L.drone.s.playbackRate.setTargetAtTime(dronefart, naa, 0.1);
     if (L.sang[spor] && L.spor !== spor) {
       L.kilde?.stop(naa + 0.12);
@@ -218,9 +251,7 @@ const DATA={"wasm":"/puppy2/spill.6a294fb359.wasm","hopp":"/puppy2/hopp.bb36b0a0
       L.spor = spor;
     }
     L.kilde?.playbackRate.setTargetAtTime(fart, naa, 0.08);
-    L.musikk.gain.setTargetAtTime(f32[d + 5] * (L.snakker > naa ? 0.35 : 1), naa, 0.08);
-    si(u32[d + 6]);
-    if (L.neste && L.snakker <= naa) { const n = L.neste; L.neste = 0; si(n); }
+    L.musikk.gain.setTargetAtTime(f32[d + 5] * (demp ? 0.12 : 1), naa, demp ? 0.06 : 0.3);
   }
 
   // --- Fingre, mus og taster ----------------------------------------------------------------
